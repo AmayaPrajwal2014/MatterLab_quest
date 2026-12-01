@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatterLab Quest | Elements, Compounds & Mixtures</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka for playful headers, Plus Jakarta Sans for crisp readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #eef2ff 0%, #f3e8ff 45%, #e0f2fe 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Animated floating background blobs */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(6deg); }
+    }
+
+    .blob-float {
+      animation: floatSlow 8s ease-in-out infinite;
+    }
+
+    .blob-float-delayed {
+      animation: floatSlow 10s ease-in-out 2s infinite;
+    }
+
+    /* Tactile 3D-style game buttons */
+    .game-btn {
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(30, 27, 75, 0.18);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(30, 27, 75, 0.22);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(30, 27, 75, 0.18);
+    }
+
+    /* Option cards */
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #6366f1;
+      box-shadow: 0 6px 0 #a5b4fc;
+      background-color: #eef2ff;
+    }
+    .option-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #a5b4fc;
+    }
+
+    .option-correct {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+      border-color: #16a34a !important;
+      box-shadow: 0 4px 0 #15803d !important;
+      color: #14532d !important;
+    }
+
+    .option-wrong {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 4px 0 #b91c1c !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Smooth card entrance */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Streak flame pulse */
+    @keyframes pulseScale {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .streak-active {
+      animation: pulseScale 1.2s ease-in-out infinite;
+    }
+
+    /* Glass panel */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between relative selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- Decorative Ambient Background Elements -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div class="blob-float absolute -top-16 -left-16 w-72 h-72 rounded-full bg-indigo-300/30 blur-2xl"></div>
+    <div class="blob-float-delayed absolute top-1/3 -right-20 w-80 h-80 rounded-full bg-purple-300/30 blur-2xl"></div>
+    <div class="blob-float absolute -bottom-20 left-1/4 w-96 h-96 rounded-full bg-sky-200/40 blur-2xl"></div>
+  </div>
+
+  <!-- Top Navigation / HUD Bar -->
+  <header class="relative z-10 w-full max-w-4xl mx-auto px-4 pt-4 sm:pt-6">
+    <div class="glass-card rounded-3xl px-4 py-3 sm:px-6 sm:py-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-2xl shadow-md">
+          ⚗️
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 leading-tight tracking-tight">MatterLab Quest</h1>
+          <p class="text-xs sm:text-sm font-medium text-indigo-700">Class 8 Science • Elements, Compounds & Mixtures</p>
+        </div>
+      </div>
+
+      <!-- Live Stats Pills -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" type="button" title="Toggle Sound Effects"
+          class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer flex items-center justify-center">
+          <span id="soundIcon">🔊</span>
+        </button>
+
+        <!-- Streak Badge -->
+        <div id="streakPill" class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 font-bold text-sm flex items-center gap-1.5 shadow-sm">
+          <span id="streakEmoji">🔥</span>
+          <span id="streakCount">0</span>
+        </div>
+
+        <!-- Score Badge -->
+        <div class="px-3.5 py-1.5 rounded-2xl bg-indigo-100 border border-indigo-300 text-indigo-900 font-bold text-sm flex items-center gap-1.5 shadow-sm">
+          <span>⭐</span>
+          <span id="scoreCount">0</span> <span class="hidden sm:inline font-medium text-indigo-700">XP</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Viewport -->
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 py-6 flex flex-col justify-center">
+
+    <!-- SCREEN 1: START / LOBBY SCREEN -->
+    <section id="startScreen" class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl text-center animate-pop">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-bold mb-4 border border-indigo-200">
+        <span>🧪 100% CBSE / CK-12 Chapter 8 Syllabus</span>
+      </div>
+
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">
+        Decode the Building Blocks of Matter!
+      </h2>
+      <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base mb-6 leading-relaxed">
+        Every round dynamically draws <strong>10 fresh questions</strong> from our syllabus bank covering pure substances, elements, metals/non-metals/metalloids, compounds, mixtures, alloys, and separation techniques.
+      </p>
+
+      <!-- Topic Pills Preview -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 max-w-2xl mx-auto mb-8 text-left">
+        <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center gap-2.5">
+          <span class="text-xl">💎</span>
+          <span class="text-xs sm:text-sm font-semibold text-indigo-900">Pure vs. Impure Matter</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 flex items-center gap-2.5">
+          <span class="text-xl">⚛️</span>
+          <span class="text-xs sm:text-sm font-semibold text-purple-900">Elements & Symbols</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-2.5">
+          <span class="text-xl">🔩</span>
+          <span class="text-xs sm:text-sm font-semibold text-sky-900">Metals & Non-Metals</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5">
+          <span class="text-xl">🧬</span>
+          <span class="text-xs sm:text-sm font-semibold text-emerald-900">Compounds & Formulas</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-2.5">
+          <span class="text-xl">🥗</span>
+          <span class="text-xs sm:text-sm font-semibold text-amber-900">Mixtures & Alloys</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5">
+          <span class="text-xl">🔬</span>
+          <span class="text-xs sm:text-sm font-semibold text-rose-900">Separation Methods</span>
+        </div>
+      </div>
+
+      <!-- Question Bank Info -->
+      <div class="mb-6 text-xs sm:text-sm text-slate-500 font-medium">
+        🎲 Question Pool: <span id="poolSizeLabel" class="font-bold text-slate-700">34</span> syllabus-verified questions • Randomized each session
+      </div>
+
+      <!-- Start Action Button -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="startGameBtn" type="button"
+          class="game-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 text-white font-display font-bold text-lg sm:text-xl tracking-wide cursor-pointer flex items-center justify-center gap-2">
+          <span>Start Lab Round</span>
+          <span>⚗️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAMEPLAY SCREEN -->
+    <section id="gameScreen" class="hidden glass-card rounded-3xl p-5 sm:p-8 shadow-xl animate-pop">
+      <!-- Progress Header -->
+      <div class="flex items-center justify-between gap-4 mb-3">
+        <span id="topicBadge" class="px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 font-bold text-xs sm:text-sm border border-purple-200">
+          Topic
+        </span>
+        <span class="text-sm font-bold text-slate-600">
+          Question <span id="qCurrent" class="text-indigo-600">1</span> of <span id="qTotal">10</span>
+        </span>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-6 p-0.5">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+      </div>
+
+      <!-- Question Prompt Card -->
+      <div class="bg-white/90 rounded-2xl p-5 sm:p-6 border-2 border-slate-100 shadow-sm mb-6">
+        <div class="flex items-start gap-3">
+          <div id="questionEmoji" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-indigo-100 flex items-center justify-center text-2xl shrink-0">
+            🧪
+          </div>
+          <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+            Loading question...
+          </h2>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Options Container -->
+      <div id="optionsContainer" class="grid grid-cols-1 gap-3 sm:gap-3.5 mb-6">
+        <!-- Options injected dynamically -->
+      </div>
+
+      <!-- Instant Feedback Banner (Hidden until answered) -->
+      <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 animate-pop">
+        <div class="flex items-start gap-3">
+          <span id="feedbackIcon" class="text-2xl shrink-0">💡</span>
+          <div>
+            <h3 id="feedbackTitle" class="font-bold text-base sm:text-lg mb-1">Explanation</h3>
+            <p id="feedbackText" class="text-sm leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button id="quitBtn" type="button"
+          class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-semibold text-sm transition cursor-pointer">
+          ← Change Round
+        </button>
+
+        <button id="nextBtn" type="button"
+          class="hidden game-btn px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-display font-bold text-base sm:text-lg cursor-pointer flex items-center gap-2">
+          <span id="nextBtnLabel">Next Question</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: SUMMARY & MASTERY REPORT SCREEN -->
+    <section id="resultScreen" class="hidden glass-card rounded-3xl p-6 sm:p-10 shadow-xl text-center animate-pop">
+      <div id="resultTrophy" class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-5xl shadow-lg">
+        🏆
+      </div>
+
+      <h2 id="resultHeading" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+        Master Chemist!
+      </h2>
+      <p id="resultSubheading" class="text-slate-600 text-sm sm:text-base mb-6">
+        You completed the lab round! Here is your chemistry mastery breakdown:
+      </p>
+
+      <!-- Score Metrics Grid -->
+      <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
+        <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+          <div class="text-xs font-bold text-indigo-700 uppercase">Accuracy</div>
+          <div id="finalAccuracy" class="text-2xl sm:text-3xl font-display font-bold text-indigo-900 mt-1">8/10</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+          <div class="text-xs font-bold text-amber-700 uppercase">Total XP</div>
+          <div id="finalXP" class="text-2xl sm:text-3xl font-display font-bold text-amber-900 mt-1">950</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200">
+          <div class="text-xs font-bold text-rose-700 uppercase">Best Streak</div>
+          <div id="finalBestStreak" class="text-2xl sm:text-3xl font-display font-bold text-rose-900 mt-1">5🔥</div>
+        </div>
+      </div>
+
+      <!-- Review Missed / Answered Questions -->
+      <div class="text-left max-w-2xl mx-auto mb-8">
+        <h3 class="font-bold text-slate-700 text-sm uppercase tracking-wider mb-3">Round Recap</h3>
+        <div id="reviewList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <!-- Review items injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Play Again with Brand New Questions -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="playAgainBtn" type="button"
+          class="game-btn w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-600 to-fuchsia-600 text-white font-display font-bold text-lg cursor-pointer flex items-center justify-center gap-2">
+          <span>Play Again (New Questions)</span>
+          <span>🔄</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="relative z-10 text-center py-4 px-4 text-xs text-slate-500 font-medium">
+    Aligned strictly with CBSE / NCERT & CK-12 Class 8 Science • Chapter 8: Nature of Matter: Elements, Compounds, and Mixtures
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * SYLLABUS-STRICT QUESTION BANK: CLASS 8 SCIENCE
+     * Chapter 8: Nature of Matter: Elements, Compounds, and Mixtures
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // --- 8.1 PURE SUBSTANCES VS. MIXTURES ---
+      {
+        topic: "8.1 Pure vs. Impure Matter",
+        emoji: "💎",
+        question: "In science, what defines a 'pure substance'?",
+        options: [
+          "Matter made up of only one kind of particle (atoms or molecules) with fixed properties throughout",
+          "Any natural food item such as fresh cow's milk or honey without added preservatives",
+          "Any clear liquid that looks transparent to the naked eye",
+          "A combination of two or more different substances mixed in any proportion"
+        ],
+        answer: 0,
+        explanation: "Scientifically, a pure substance (an element or a compound) consists of only one type of particle and has uniform composition and fixed melting/boiling points."
+      },
+      {
+        topic: "8.1 Pure vs. Impure Matter",
+        emoji: "🥛",
+        question: "A carton of milk is labeled '100% Pure Milk'. Why does a chemist still classify milk as a mixture rather than a pure substance?",
+        options: [
+          "Because milk contains water, fats, proteins, lactose, and minerals—several different substances combined physically",
+          "Because milk is white in color and opaque",
+          "Because milk comes from living animals rather than rocks",
+          "Because milk cannot be boiled"
+        ],
+        answer: 0,
+        explanation: "In everyday language 'pure' means unadulterated, but chemically milk is a mixture of water, fats, proteins, and sugars."
+      },
+      {
+        topic: "8.1 Pure vs. Impure Matter",
+        emoji: "🧊",
+        question: "Which of the following lists contains ONLY pure substances?",
+        options: [
+          "Distilled water, copper wire, table salt (sodium chloride), and oxygen gas",
+          "Tap water, air, brass, and sugar",
+          "Gold ring (22-carat), seawater, iron nail, and carbon dioxide",
+          "Soil, diamond, milk, and hydrogen gas"
+        ],
+        answer: 0,
+        explanation: "Copper and oxygen are elements, while distilled water (H₂O) and sodium chloride (NaCl) are compounds—all four are pure substances."
+      },
+      {
+        topic: "8.1 Pure vs. Impure Matter",
+        emoji: "🌡️",
+        question: "How can you experimentally distinguish a pure liquid (like distilled water) from a mixture (like saltwater) without tasting it?",
+        options: [
+          "Pure water boils at a sharp, fixed temperature (100°C at 1 atm), whereas saltwater boils over a range of higher temperatures",
+          "Saltwater always freezes faster than pure water at 0°C",
+          "Pure water is magnetic while saltwater is not",
+          "Saltwater disappears completely when kept in a closed bottle"
+        ],
+        answer: 0,
+        explanation: "Pure substances have fixed, sharp melting and boiling points, whereas mixtures melt or boil over a variable temperature range."
+      },
+
+      // --- 8.2 ELEMENTS & CHEMICAL SYMBOLS ---
+      {
+        topic: "8.2 Elements & Symbols",
+        emoji: "⚛️",
+        question: "What is an 'element'?",
+        options: [
+          "The simplest form of a pure substance made of only one kind of atom that cannot be broken down further by chemical reactions",
+          "A substance formed when two different metals are melted together",
+          "Any gas found in Earth's atmosphere",
+          "A substance that always breaks down into simpler substances when heated"
+        ],
+        answer: 0,
+        explanation: "Elements (such as iron, gold, carbon, and oxygen) are the fundamental building blocks of matter made of a single type of atom."
+      },
+      {
+        topic: "8.2 Elements & Symbols",
+        emoji: "🔤",
+        question: "Why is the chemical symbol for Sodium 'Na' and for Iron 'Fe'?",
+        options: [
+          "Their symbols are derived from their Latin names—Natrium (Na) and Ferrum (Fe)",
+          "They were discovered in North America and France",
+          "The letters S and I were already used for Silver and Iodine",
+          "Chemical symbols are assigned randomly by computers"
+        ],
+        answer: 0,
+        explanation: "Several elements have symbols based on their Latin names: Sodium (Natrium → Na), Iron (Ferrum → Fe), Potassium (Kalium → K), Copper (Cuprum → Cu), and Gold (Aurum → Au)."
+      },
+      {
+        topic: "8.2 Elements & Symbols",
+        emoji: "✍️",
+        question: "According to IUPAC rules, which is the ONLY correct way to write the chemical symbol for Cobalt?",
+        options: [
+          "Co (first letter capital, second letter lowercase)",
+          "CO (both letters capital)",
+          "co (both letters lowercase)",
+          "cO (first letter lowercase, second letter capital)"
+        ],
+        answer: 0,
+        explanation: "In two-letter element symbols, the first letter is ALWAYS capitalized and the second is ALWAYS lowercase. Writing 'CO' represents the compound Carbon Monoxide!"
+      },
+      {
+        topic: "8.2 Elements & Symbols",
+        emoji: "💧",
+        question: "Which two elements exist as liquids at standard room temperature (~25°C)?",
+        options: [
+          "Mercury (a metal) and Bromine (a non-metal)",
+          "Sodium and Chlorine",
+          "Gallium and Iodine",
+          "Iron and Sulfur"
+        ],
+        answer: 0,
+        explanation: "Among all elements, Mercury (Hg) is the only metal and Bromine (Br) is the only non-metal that are liquids at normal room temperature."
+      },
+      {
+        topic: "8.2 Elements & Symbols",
+        emoji: "🌍",
+        question: "Which element is the most abundant by mass in the Earth's crust?",
+        options: [
+          "Oxygen",
+          "Iron",
+          "Gold",
+          "Nitrogen"
+        ],
+        answer: 0,
+        explanation: "Oxygen (~46.6%) followed by Silicon (~27.7%) are the two most abundant elements in Earth's crust (while Nitrogen makes up ~78% of Earth's atmosphere)."
+      },
+
+      // --- 8.3 METALS, NON-METALS & METALLOIDS ---
+      {
+        topic: "8.3 Metals, Non-Metals & Metalloids",
+        emoji: "🔔",
+        question: "Temple bells and school bells are made of metals rather than wood or plastic because metals are:",
+        options: [
+          "Sonorous—they produce a deep, ringing sound when struck",
+          "Brittle and shatter easily upon impact",
+          "Poor conductors of heat and electricity",
+          "Dull and non-lustrous"
+        ],
+        answer: 0,
+        explanation: "Sonority (producing a ringing sound when struck) is a characteristic physical property of metals."
+      },
+      {
+        topic: "8.3 Metals, Non-Metals & Metalloids",
+        emoji: "🔌",
+        question: "Copper and aluminum are used to make electrical wires because they possess high:",
+        options: [
+          "Ductility (can be drawn into thin wires) and electrical conductivity",
+          "Brittleness and low melting points",
+          "Solubility in water",
+          "Brittleness when hammered"
+        ],
+        answer: 0,
+        explanation: "Ductility allows metals to be stretched into long thin wires without breaking, and high electrical conductivity lets electric current flow easily."
+      },
+      {
+        topic: "8.3 Metals, Non-Metals & Metalloids",
+        emoji: "🍫",
+        question: "Aluminum can be beaten into ultra-thin sheets for wrapping food and medicines. This property is called:",
+        options: [
+          "Malleability",
+          "Ductility",
+          "Sonority",
+          "Brittleness"
+        ],
+        answer: 0,
+        explanation: "Malleability is the ability of a material (like gold, silver, or aluminum) to be hammered or rolled into thin sheets without cracking."
+      },
+      {
+        topic: "8.3 Metals, Non-Metals & Metalloids",
+        emoji: "✏️",
+        question: "Which non-metal is an exception to normal non-metal properties because it conducts electricity well and has a shiny metallic lustre?",
+        options: [
+          "Graphite (a form of Carbon)",
+          "Sulfur",
+          "Phosphorus",
+          "Oxygen"
+        ],
+        answer: 0,
+        explanation: "Non-metals are generally poor conductors and dull, but Graphite (carbon) conducts electricity (used in dry-cell electrodes) and Iodine has a shiny lustre."
+      },
+      {
+        topic: "8.3 Metals, Non-Metals & Metalloids",
+        emoji: "💻",
+        question: "What are 'metalloids' (such as Silicon and Germanium)?",
+        options: [
+          "Elements that exhibit intermediate properties between metals and non-metals, making them vital semiconductors in electronics",
+          "Mixtures of two or more metals melted together",
+          "Non-metals that exist only as gases",
+          "Metals that float on water"
+        ],
+        answer: 0,
+        explanation: "Metalloids (like Boron, Silicon, Germanium, and Arsenic) bridge the properties of metals and non-metals and are essential in computer chips."
+      },
+      {
+        topic: "8.3 Metals, Non-Metals & Metalloids",
+        emoji: "🔨",
+        question: "What happens if you strike a lump of solid sulfur or coal (carbon) with a hammer?",
+        options: [
+          "It breaks or shatters into powdery pieces because non-metals are brittle",
+          "It flattens into a thin shiny foil",
+          "It stretches into a long wire",
+          "It produces a loud musical ringing tone"
+        ],
+        answer: 0,
+        explanation: "Solid non-metals are neither malleable nor ductile; instead, they are brittle and break apart when hammered."
+      },
+
+      // --- 8.4 COMPOUNDS & THEIR PROPERTIES ---
+      {
+        topic: "8.4 Compounds",
+        emoji: "🧬",
+        question: "How is a 'compound' formed?",
+        options: [
+          "When two or more different elements combine chemically in a fixed ratio by mass, forming a new substance with entirely new properties",
+          "When two substances are stirred together in a bowl without any chemical reaction",
+          "When a single element is melted and cooled back into a solid",
+          "When sand is dissolved in water"
+        ],
+        answer: 0,
+        explanation: "Compounds result from chemical combination in a fixed proportion (e.g., H₂O always has 2 hydrogen atoms to 1 oxygen atom, or a 1:8 mass ratio)."
+      },
+      {
+        topic: "8.4 Compounds",
+        emoji: "🔥",
+        question: "Hydrogen is an explosive gas and Oxygen supports burning, yet their compound Water (H₂O) puts out fires! Why?",
+        options: [
+          "A compound has completely different physical and chemical properties from its constituent elements",
+          "Water is just a physical mixture of trapped gas bubbles",
+          "Hydrogen and oxygen disappear when water forms",
+          "Water contains carbon which stops fire"
+        ],
+        answer: 0,
+        explanation: "During chemical bonding, atoms rearrange into new molecules whose properties bear no resemblance to the original elements."
+      },
+      {
+        topic: "8.4 Compounds",
+        emoji: "🧲",
+        question: "When iron filings and sulfur powder are heated strongly together, they form black Iron Sulfide (FeS). What happens when you bring a magnet near Iron Sulfide?",
+        options: [
+          "The iron sulfide is NOT attracted to the magnet because iron has chemically combined into a new compound",
+          "The iron particles jump out and stick to the magnet",
+          "The yellow sulfur sticks to the magnet",
+          "The magnet melts immediately"
+        ],
+        answer: 0,
+        explanation: "Before heating, a magnet easily separates iron from sulfur (a mixture). Once heated into the compound FeS, iron loses its individual magnetic property."
+      },
+      {
+        topic: "8.4 Compounds",
+        emoji: "🧪",
+        question: "How can the constituent elements of a chemical compound (such as water) be separated back into hydrogen and oxygen?",
+        options: [
+          "Only by chemical or electrochemical reactions (such as passing electric current during electrolysis)",
+          "By simple filtration through filter paper",
+          "By decantation or handpicking",
+          "By using a bar magnet"
+        ],
+        answer: 0,
+        explanation: "Because elements in a compound are chemically bonded, physical separation methods (filtration, evaporation, magnets) cannot separate them—only chemical methods work."
+      },
+      {
+        topic: "8.4 Compounds",
+        emoji: "🧂",
+        question: "Which of the following is a compound rather than an element or a mixture?",
+        options: [
+          "Carbon dioxide (CO₂)",
+          "Air",
+          "Gold (Au)",
+          "Bronze"
+        ],
+        answer: 0,
+        explanation: "Carbon dioxide (CO₂) is a compound of carbon and oxygen in a fixed ratio. Air and bronze are mixtures, while gold is an element."
+      },
+
+      // --- 8.5 MIXTURES: HOMOGENEOUS, HETEROGENEOUS & ALLOYS ---
+      {
+        topic: "8.5 Mixtures & Alloys",
+        emoji: "🥗",
+        question: "Which statement accurately describes a 'mixture'?",
+        options: [
+          "Two or more substances combined physically in any variable proportion, where each component retains its own original properties",
+          "A substance whose components can only be separated by electrolysis",
+          "A substance with a fixed chemical formula like H₂SO₄",
+          "A pure substance composed of identical atoms"
+        ],
+        answer: 0,
+        explanation: "In a mixture, components do not react chemically; they keep their individual properties and can be mixed in any ratio."
+      },
+      {
+        topic: "8.5 Mixtures & Alloys",
+        emoji: "🥤",
+        question: "When sugar completely dissolves in water, you cannot see separate sugar crystals and every sip tastes equally sweet. What type of mixture is this?",
+        options: [
+          "Homogeneous mixture (solution)",
+          "Heterogeneous mixture",
+          "Pure element",
+          "Insoluble suspension"
+        ],
+        answer: 0,
+        explanation: "A homogeneous mixture has a uniform composition throughout with no visible boundaries between its components."
+      },
+      {
+        topic: "8.5 Mixtures & Alloys",
+        emoji: "🏖️",
+        question: "Chalk powder stirred in water or a mixture of sand and iron filings is classified as a:",
+        options: [
+          "Heterogeneous mixture",
+          "Homogeneous solution",
+          "Chemical compound",
+          "Pure element"
+        ],
+        answer: 0,
+        explanation: "A heterogeneous mixture has a non-uniform composition where different components remain visibly distinct."
+      },
+      {
+        topic: "8.5 Mixtures & Alloys",
+        emoji: "🌬️",
+        question: "Clean, dust-free air is a mixture of nitrogen (~78%), oxygen (~21%), argon, carbon dioxide, and water vapor. How is clean air classified?",
+        options: [
+          "A homogeneous gaseous mixture",
+          "A pure chemical compound",
+          "A single non-metallic element",
+          "A heterogeneous solid-liquid mixture"
+        ],
+        answer: 0,
+        explanation: "Clean air is a uniform (homogeneous) mixture of several gases that retain their individual properties (for instance, oxygen in air still supports combustion)."
+      },
+      {
+        topic: "8.5 Mixtures & Alloys",
+        emoji: "🏅",
+        question: "Brass (copper + zinc) and Stainless Steel (iron + carbon + chromium + nickel) are homogeneous mixtures of metals/non-metals called:",
+        options: [
+          "Alloys",
+          "Metalloids",
+          "Compounds",
+          "Distillates"
+        ],
+        answer: 0,
+        explanation: "Alloys are homogeneous solid mixtures created to improve strength, hardness, and resistance to rusting."
+      },
+
+      // --- 8.6 SEPARATION OF MIXTURES ---
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "🧲",
+        question: "Which method is best suited to separate a dry mixture of iron filings and yellow sulfur powder?",
+        options: [
+          "Magnetic separation (moving a magnet over the mixture)",
+          "Filtration using filter paper",
+          "Evaporation to dryness",
+          "Winnowing in the wind"
+        ],
+        answer: 0,
+        explanation: "Since iron is magnetic and sulfur is non-magnetic, a magnet cleanly attracts all the iron filings away from the sulfur."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "🧂",
+        question: "How is common salt obtained on a large scale from seawater in coastal salt pans?",
+        options: [
+          "Evaporation—sunlight and wind evaporate the water, leaving solid salt crystals behind",
+          "Magnetic separation",
+          "Winnowing",
+          "Sieving through a mesh"
+        ],
+        answer: 0,
+        explanation: "Evaporation removes the volatile liquid solvent (water) as vapor, leaving the dissolved non-volatile solid (salt) behind."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "☕",
+        question: "To separate insoluble chalk powder or sand suspended in water, which technique traps the solid particles while letting clear water pass through?",
+        options: [
+          "Filtration",
+          "Evaporation",
+          "Sublimation",
+          "Churning"
+        ],
+        answer: 0,
+        explanation: "During filtration, insoluble solid particles (residue) are trapped by the tiny pores of filter paper while the clear liquid (filtrate) passes through."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "💨",
+        question: "Camphor (kapoor) or ammonium chloride changes directly from solid to gas on heating. How can camphor be separated from common salt?",
+        options: [
+          "Sublimation—gently heating the mixture so camphor vaporizes and condenses on a cool inverted funnel, leaving salt behind",
+          "Dissolving in oil and filtering",
+          "Decantation",
+          "Handpicking"
+        ],
+        answer: 0,
+        explanation: "Sublimation separates a sublimable solid (camphor, naphthalene, ammonium chloride) from a non-sublimable solid (salt)."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "💧",
+        question: "If you want to obtain BOTH pure drinking water AND dissolved salt from seawater without losing the water vapor to the air, which process should you use?",
+        options: [
+          "Distillation (evaporation followed by condensation in a cool receiver)",
+          "Simple open-pan evaporation",
+          "Sedimentation and decantation",
+          "Sieving"
+        ],
+        answer: 0,
+        explanation: "Distillation boils the liquid into vapor and cools it back in a condenser to collect pure distilled water, leaving salt behind."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "🛢️",
+        question: "Mustard oil and water do not mix with each other (immiscible liquids) and form two separate layers. Which device separates them cleanly?",
+        options: [
+          "A separating funnel (draining the denser bottom water layer first)",
+          "A bar magnet",
+          "Filter paper",
+          "A winnowing basket"
+        ],
+        answer: 0,
+        explanation: "Immiscible liquids separate by density in a separating funnel; opening the stopcock lets the heavier bottom layer (water) drain out first."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "🌾",
+        question: "Farmers drop threshed grain from a height in a gentle breeze so lighter husk blows away while heavier grains fall straight down. This method is:",
+        options: [
+          "Winnowing",
+          "Crystallization",
+          "Distillation",
+          "Chromatography"
+        ],
+        answer: 0,
+        explanation: "Winnowing uses wind or blowing air to separate lighter husk particles from heavier grain seeds."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "⏳",
+        question: "When muddy river water is left undisturbed in a beaker, heavy soil particles settle at the bottom (sedimentation). Pouring off the clear upper water without disturbing the mud is called:",
+        options: [
+          "Decantation",
+          "Sublimation",
+          "Condensation",
+          "Threshing"
+        ],
+        answer: 0,
+        explanation: "Sedimentation allows heavier insoluble solids to settle, and decantation gently pours off the clear supernatant liquid above."
+      },
+      {
+        topic: "8.6 Separation Techniques",
+        emoji: "🧩",
+        question: "A student accidentally spills a mixture of iron filings, sand, and common salt. What is the correct sequence of steps to separate all three?",
+        options: [
+          "1. Use a magnet for iron → 2. Add water & filter to get sand → 3. Evaporate the filtrate to recover salt",
+          "1. Evaporate first → 2. Filter iron → 3. Use a magnet for salt",
+          "1. Add water first → 2. Use a magnet on wet mud → 3. Winnow the salt",
+          "1. Sublimation → 2. Decantation → 3. Sieving"
+        ],
+        answer: 0,
+        explanation: "First remove magnetic iron; next dissolve the soluble salt in water and filter out insoluble sand; finally evaporate the water to recover pure salt!"
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * WEB AUDIO SYNTHESIZER (Zero external audio URLs; pure crisp sound effects)
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, delay = 0, volume = 0.12) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Safely ignore audio restrictions if blocked
+        }
+      }
+
+      click() {
+        this.playTone(540, 'sine', 0.08, 0, 0.08);
+      }
+
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.14);     // C5
+        this.playTone(659.25, 'triangle', 0.14, 0.09, 0.14);  // E5
+        this.playTone(783.99, 'triangle', 0.24, 0.18, 0.16);  // G5
+      }
+
+      wrong() {
+        this.playTone(250, 'sawtooth', 0.16, 0, 0.09);
+        this.playTone(200, 'sawtooth', 0.24, 0.12, 0.09);
+      }
+
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.22, idx * 0.11, 0.15);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * ============================================================================
+     * GAME STATE & RANDOMIZATION ENGINE
+     * ============================================================================
+     */
+    const QUESTIONS_PER_ROUND = 10;
+
+    const state = {
+      roundQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      correctCount: 0,
+      answered: false,
+      history: [],
+      recentIndices: (() => {
+        try {
+          return JSON.parse(localStorage.getItem('matterlab_recent_indices') || '[]');
+        } catch (e) {
+          return [];
+        }
+      })() // Persists across page reloads so opening the app always brings fresh questions
+    };
+
+    // DOM Elements
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const resultScreen = document.getElementById('resultScreen');
+
+    const poolSizeLabel = document.getElementById('poolSizeLabel');
+    const scoreCount = document.getElementById('scoreCount');
+    const streakCount = document.getElementById('streakCount');
+    const streakPill = document.getElementById('streakPill');
+
+    const topicBadge = document.getElementById('topicBadge');
+    const qCurrent = document.getElementById('qCurrent');
+    const qTotal = document.getElementById('qTotal');
+    const progressBar = document.getElementById('progressBar');
+    const questionEmoji = document.getElementById('questionEmoji');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackText = document.getElementById('feedbackText');
+    const nextBtn = document.getElementById('nextBtn');
+    const nextBtnLabel = document.getElementById('nextBtnLabel');
+
+    // Initialize pool size label
+    poolSizeLabel.textContent = QUESTION_BANK.length;
+
+    /**
+     * Fisher-Yates unbiased shuffle algorithm
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Picks 10 fresh questions prioritizing unseen questions from previous rounds
+     * and shuffles the answer choices for every single question!
+     */
+    function buildFreshRound() {
+      const allIndices = QUESTION_BANK.map((_, idx) => idx);
+      let freshPool = allIndices.filter(idx => !state.recentIndices.includes(idx));
+
+      let chosenIndices = [];
+      if (freshPool.length >= QUESTIONS_PER_ROUND) {
+        chosenIndices = shuffleArray(freshPool).slice(0, QUESTIONS_PER_ROUND);
+      } else {
+        const remainderNeeded = QUESTIONS_PER_ROUND - freshPool.length;
+        const recycledPool = shuffleArray(state.recentIndices).slice(0, remainderNeeded);
+        chosenIndices = shuffleArray([...freshPool, ...recycledPool]);
+      }
+
+      // Keep track of the last 24 questions shown so back-to-back games and reloads are fresh
+      state.recentIndices = [...state.recentIndices, ...chosenIndices].slice(-24);
+      try {
+        localStorage.setItem('matterlab_recent_indices', JSON.stringify(state.recentIndices));
+      } catch (e) {
+        // Safely ignore if storage is restricted
+      }
+
+      return chosenIndices.map(idx => {
+        const raw = QUESTION_BANK[idx];
+        const indexedOptions = raw.options.map((text, optIdx) => ({
+          text,
+          isCorrect: optIdx === raw.answer
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+
+        return {
+          topic: raw.topic,
+          emoji: raw.emoji,
+          question: raw.question,
+          options: shuffledOptions,
+          explanation: raw.explanation
+        };
+      });
+    }
+
+    function updateHUD() {
+      scoreCount.textContent = state.score;
+      streakCount.textContent = state.streak;
+      if (state.streak >= 3) {
+        streakPill.classList.add('streak-active', 'bg-amber-200', 'border-amber-400');
+      } else {
+        streakPill.classList.remove('streak-active', 'bg-amber-200', 'border-amber-400');
+      }
+    }
+
+    function startNewGame() {
+      sfx.click();
+      state.roundQuestions = buildFreshRound();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.correctCount = 0;
+      state.answered = false;
+      state.history = [];
+
+      updateHUD();
+      qTotal.textContent = QUESTIONS_PER_ROUND;
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      state.answered = false;
+      const q = state.roundQuestions[state.currentIndex];
+
+      // Update progress
+      const stepNum = state.currentIndex + 1;
+      qCurrent.textContent = stepNum;
+      progressBar.style.width = `${(stepNum / QUESTIONS_PER_ROUND) * 100}%`;
+
+      // Update badge & prompt
+      topicBadge.textContent = q.topic;
+      questionEmoji.textContent = q.emoji;
+      questionText.textContent = q.question;
+
+      // Reset feedback & next button
+      feedbackBox.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      // Render option buttons
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card w-full text-left p-4 sm:p-4.5 rounded-2xl bg-white border-2 border-slate-200 flex items-center gap-3.5 cursor-pointer group';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-200 group-hover:text-indigo-900 text-slate-600 font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-slate-700 leading-snug">${opt.text}</span>
+        `;
+
+        btn.addEventListener('click', () => handleAnswerSelect(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelect(selectedIndex, selectedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.roundQuestions[state.currentIndex];
+      const chosenOption = q.options[selectedIndex];
+      const isCorrect = chosenOption.isCorrect;
+
+      const allButtons = optionsContainer.querySelectorAll('button');
+      allButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+        if (q.options[idx].isCorrect) {
+          btn.classList.add('option-correct');
+          btn.querySelector('span:first-child').classList.add('!bg-emerald-600', '!text-white');
+        }
+      });
+
+      if (isCorrect) {
+        sfx.correct();
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.correctCount += 1;
+
+        const earned = 100 + Math.min((state.streak - 1) * 20, 100);
+        state.score += earned;
+
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 animate-pop';
+        feedbackIcon.textContent = '🌟';
+        feedbackTitle.textContent = `Spot On! (+${earned} XP)`;
+        feedbackText.textContent = q.explanation;
+      } else {
+        sfx.wrong();
+        state.streak = 0;
+        selectedBtn.classList.add('option-wrong');
+        selectedBtn.querySelector('span:first-child').classList.add('!bg-rose-600', '!text-white');
+
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 bg-rose-50 border-rose-300 text-rose-950 animate-pop';
+        feedbackIcon.textContent = '🔍';
+        feedbackTitle.textContent = 'Not Quite — Check the Key Concept:';
+        feedbackText.textContent = q.explanation;
+      }
+
+      const correctOpt = q.options.find(o => o.isCorrect);
+      state.history.push({
+        question: q.question,
+        topic: q.topic,
+        isCorrect,
+        userAnswer: chosenOption.text,
+        correctAnswer: correctOpt ? correctOpt.text : ''
+      });
+
+      updateHUD();
+
+      nextBtnLabel.textContent = (state.currentIndex === QUESTIONS_PER_ROUND - 1)
+        ? 'See Final Score'
+        : 'Next Question';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function showResults() {
+      sfx.fanfare();
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      document.getElementById('finalAccuracy').textContent = `${state.correctCount}/${QUESTIONS_PER_ROUND}`;
+      document.getElementById('finalXP').textContent = state.score;
+      document.getElementById('finalBestStreak').textContent = `${state.bestStreak}🔥`;
+
+      const trophy = document.getElementById('resultTrophy');
+      const heading = document.getElementById('resultHeading');
+      const subheading = document.getElementById('resultSubheading');
+
+      if (state.correctCount >= 9) {
+        trophy.textContent = '👑';
+        heading.textContent = 'Master Chemist!';
+        subheading.textContent = 'Outstanding! You have complete command over elements, compounds, and mixtures.';
+      } else if (state.correctCount >= 7) {
+        trophy.textContent = '🏆';
+        heading.textContent = 'Lab Specialist!';
+        subheading.textContent = 'Great job! Play another round to challenge yourself with a fresh set of questions.';
+      } else if (state.correctCount >= 5) {
+        trophy.textContent = '⚗️';
+        heading.textContent = 'Matter Explorer!';
+        subheading.textContent = 'Solid effort! Review the recap below and try a fresh round to boost your score.';
+      } else {
+        trophy.textContent = '🧪';
+        heading.textContent = 'Junior Apprentice!';
+        subheading.textContent = 'Every great chemist starts in the lab—check the explanations below and play again!';
+      }
+
+      const reviewList = document.getElementById('reviewList');
+      reviewList.innerHTML = '';
+
+      state.history.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border text-xs sm:text-sm ${
+          item.isCorrect
+            ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+            : 'bg-rose-50/80 border-rose-200 text-rose-950'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold shrink-0">${item.isCorrect ? '✅' : '❌'} Q${idx + 1}.</span>
+            <div class="space-y-1">
+              <p class="font-semibold leading-snug">${item.question}</p>
+              ${!item.isCorrect ? `<p class="text-rose-700">Your choice: <span class="line-through">${item.userAnswer}</span></p>` : ''}
+              <p class="text-emerald-800 font-medium">Correct: ${item.correctAnswer}</p>
+            </div>
+          </div>
+        `;
+        reviewList.appendChild(card);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('startGameBtn').addEventListener('click', startNewGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startNewGame);
+
+    document.getElementById('quitBtn').addEventListener('click', () => {
+      sfx.click();
+      gameScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+
+    nextBtn.addEventListener('click', () => {
+      sfx.click();
+      if (state.currentIndex < QUESTIONS_PER_ROUND - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+      if (sfx.enabled) sfx.click();
+    });
+  </script>
+</body>
+</html>
